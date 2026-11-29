@@ -18,8 +18,7 @@ ENV/
 */.ipynb_checkpoints/*
 
 # Streamlit Local Runtime
-.streamlit/*
-!.streamlit/config.toml
+.streamlit/
 
 # OS Specific
 .DS_Store
