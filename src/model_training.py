@@ -156,11 +156,11 @@ def evaluate_model(model, X_test, y_test, model_name: str):
 
 
 def save_evaluation_charts(results: list, output_dir: str):
-    """Generates and saves confusion matrix heatmaps and comparison bar charts."""
+    """Generates and saves confusion matrix heatmaps and comparison bar charts with clean gridlines."""
     os.makedirs(output_dir, exist_ok=True)
-    sns.set_theme(style="white")
+    sns.set_theme(style="whitegrid")
     
-    # 1. Confusion Matrix Heatmaps (Side-by-side)
+    # 1. Confusion Matrix Heatmaps (Side-by-side with cell border gridlines)
     fig, axes = plt.subplots(1, len(results), figsize=(12, 5))
     if len(results) == 1:
         axes = [axes]
@@ -172,6 +172,7 @@ def save_evaluation_charts(results: list, output_dir: str):
             xticklabels=['Fake', 'Real'],
             yticklabels=['Fake', 'Real'],
             cbar=False, ax=ax,
+            linewidths=2.5, linecolor='#94a3b8',
             annot_kws={'size': 14, 'weight': 'bold'}
         )
         ax.set_title(f"Confusion Matrix: {res['model_name']}", fontsize=13, fontweight='bold', pad=12)
@@ -184,7 +185,7 @@ def save_evaluation_charts(results: list, output_dir: str):
     plt.close()
     print(f"Saved: {cm_path}")
     
-    # 2. Model Performance Comparison Chart
+    # 2. Model Performance Comparison Chart with distinct grid lines
     metrics_data = []
     for res in results:
         metrics_data.append({
@@ -211,6 +212,11 @@ def save_evaluation_charts(results: list, output_dir: str):
     plt.ylabel("Score (0.0 to 1.0)", fontsize=11, fontweight='bold')
     plt.xlabel("Evaluation Metric", fontsize=11, fontweight='bold')
     plt.legend(title="Algorithm", loc='lower right')
+    
+    # Enable clear grid lines behind the bars
+    ax.set_axisbelow(True)
+    ax.grid(True, which='major', linestyle='--', linewidth=0.8, alpha=0.7, color='#94a3b8', axis='y')
+    ax.grid(True, which='major', linestyle=':', linewidth=0.6, alpha=0.4, color='#cbd5e1', axis='x')
     
     # Add numerical labels on top of bars
     for p in ax.patches:
