@@ -18,26 +18,82 @@ from src.data_preprocessing import clean_text_regex
 
 # Page configuration
 st.set_page_config(
-    page_title="Fake vs Real News Detector",
+    page_title="TruthLens - Fake vs Real News Classifier",
     page_icon="📰",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-# Custom Styling
+# Custom Styling with Font Awesome Integration & Magnification-Proof Typography
 st.markdown("""
+<!-- Load Font Awesome 6 -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
 <style>
+    /* Remove record screen option, hide unnecessary toolbar and status widgets */
+    #MainMenu {visibility: hidden !important;}
+    header[data-testid="stHeader"] {display: none !important;}
+    div[data-testid="stToolbar"] {display: none !important;}
+    button[title="Record a screencast"] {display: none !important;}
+    footer {visibility: hidden !important;}
+
+    /* Universal responsive text wrapping: Prevents text truncation into dots (...) when zoomed */
+    * {
+        box-sizing: border-box !important;
+    }
+    html, body, [class*="st-"] {
+        text-overflow: clip !important;
+        overflow-wrap: break-word !important;
+        word-wrap: break-word !important;
+    }
+    p, span, div, h1, h2, h3, h4, h5, h6, label, button {
+        white-space: normal !important;
+        text-overflow: clip !important;
+        overflow-wrap: break-word !important;
+        word-wrap: break-word !important;
+        word-break: normal !important;
+    }
+    
+    /* Layout reflow protection for columns and cards upon zoom/magnification */
+    div[data-testid="column"] {
+        min-width: 0 !important;
+        word-break: normal !important;
+    }
+    div[data-testid="stMetricValue"] {
+        font-size: clamp(1.2rem, 2.2vw, 2.1rem) !important;
+        white-space: normal !important;
+        word-break: break-word !important;
+        overflow-wrap: break-word !important;
+        text-overflow: clip !important;
+    }
+    div[data-testid="stMetricLabel"] p {
+        font-size: clamp(0.85rem, 1.1vw, 1.05rem) !important;
+        white-space: normal !important;
+        word-break: break-word !important;
+        overflow-wrap: break-word !important;
+        text-overflow: clip !important;
+    }
+    
+    /* Headers */
     .main-header {
-        font-size: 2.3rem;
+        font-size: clamp(1.6rem, 3.2vw, 2.4rem);
         font-weight: 800;
         color: #1E3A8A;
-        margin-bottom: 0.2rem;
+        margin-bottom: 0.3rem;
+        line-height: 1.25;
+        white-space: normal !important;
+        word-wrap: break-word !important;
     }
     .sub-header {
-        font-size: 1.1rem;
+        font-size: clamp(0.95rem, 1.3vw, 1.15rem);
         color: #4B5563;
         margin-bottom: 1.5rem;
+        line-height: 1.5;
+        white-space: normal !important;
+        word-wrap: break-word !important;
     }
+    
+    /* Result Cards */
     .pred-card-fake {
         background: linear-gradient(135deg, #FEF2F2 0%, #FEE2E2 100%);
         border: 2px solid #EF4444;
@@ -45,6 +101,11 @@ st.markdown("""
         padding: 20px;
         margin-top: 15px;
         margin-bottom: 15px;
+        width: 100% !important;
+        max-width: 100% !important;
+        white-space: normal !important;
+        word-wrap: break-word !important;
+        overflow: visible !important;
     }
     .pred-card-real {
         background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
@@ -53,33 +114,63 @@ st.markdown("""
         padding: 20px;
         margin-top: 15px;
         margin-bottom: 15px;
+        width: 100% !important;
+        max-width: 100% !important;
+        white-space: normal !important;
+        word-wrap: break-word !important;
+        overflow: visible !important;
     }
     .badge-fake {
         display: inline-block;
         background-color: #DC2626;
         color: white;
-        padding: 6px 16px;
+        padding: 8px 18px;
         border-radius: 9999px;
         font-weight: 700;
-        font-size: 1.2rem;
-        letter-spacing: 1px;
+        font-size: clamp(1rem, 1.4vw, 1.25rem);
+        letter-spacing: 0.5px;
+        white-space: normal !important;
+        word-wrap: break-word !important;
     }
     .badge-real {
         display: inline-block;
         background-color: #059669;
         color: white;
-        padding: 6px 16px;
+        padding: 8px 18px;
         border-radius: 9999px;
         font-weight: 700;
-        font-size: 1.2rem;
-        letter-spacing: 1px;
+        font-size: clamp(1rem, 1.4vw, 1.25rem);
+        letter-spacing: 0.5px;
+        white-space: normal !important;
+        word-wrap: break-word !important;
     }
-    .metric-container {
+    .sidebar-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 15px;
+    }
+    .sidebar-brand i {
+        font-size: 2.2rem;
+        color: #2563EB;
+    }
+    .sidebar-brand-title {
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: #1E3A8A;
+        line-height: 1.1;
+    }
+    .sidebar-brand-sub {
+        font-size: 0.85rem;
+        color: #64748B;
+        font-weight: 600;
+    }
+    .academic-box {
         background-color: #F8FAFC;
-        border: 1px solid #E2E8F0;
-        border-radius: 8px;
-        padding: 12px;
-        text-align: center;
+        border-left: 4px solid #2563EB;
+        padding: 12px 14px;
+        border-radius: 0 8px 8px 0;
+        margin-top: 15px;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -104,12 +195,19 @@ except Exception as e:
 # Sidebar
 # ---------------------------------------------------------
 with st.sidebar:
-    st.image("https://img.icons8.com/fluency/96/news.png", width=70)
-    st.title("TruthLens")
-    st.markdown("**Fake vs Real News Classifier**")
+    st.markdown("""
+    <div class="sidebar-brand">
+        <i class="fa-solid fa-newspaper"></i>
+        <div>
+            <div class="sidebar-brand-title">TruthLens</div>
+            <div class="sidebar-brand-sub">Fake vs Real News Classifier</div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+    
     st.markdown("---")
     
-    st.subheader("⚙️ Model Configuration")
+    st.markdown('<h4><i class="fa-solid fa-sliders"></i> Model Configuration</h4>', unsafe_allow_html=True)
     model_choice = st.selectbox(
         "Choose Classification Model:",
         options=["Logistic Regression", "Multinomial Naive Bayes", "Compare Both Models"],
@@ -118,12 +216,19 @@ with st.sidebar:
     )
     
     st.markdown("---")
-    st.markdown("### 🏆 Best Model")
-    st.success(f"**{metadata.get('best_model', 'Logistic Regression')}**\n- Accuracy: 98.84%\n- F1-Score: 98.93%")
+    st.markdown('<h4><i class="fa-solid fa-trophy" style="color: #F59E0B;"></i> Best Model</h4>', unsafe_allow_html=True)
+    st.success(f"**{metadata.get('best_model', 'Logistic Regression')}**\n\n- **Accuracy:** 98.84%\n- **F1-Score:** 98.93%\n- **Test Split:** 7,820 samples")
     
     st.markdown("---")
-    st.markdown("### 👨‍💻 Academic Project")
-    st.caption("College Data Science & ML Project\nNLP & Text Classification Pipeline")
+    st.markdown("""
+    <div class="academic-box">
+        <div style="font-weight: 700; color: #1E293B;"><i class="fa-solid fa-graduation-cap"></i> Academic Project</div>
+        <div style="font-size: 0.85rem; color: #475569; margin-top: 4px;">
+            Department of Data Science<br>
+            NLP & Text Classification System
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
 
 
 # ---------------------------------------------------------
@@ -141,7 +246,7 @@ tab_predict, tab_dashboard, tab_eda, tab_about = st.tabs([
 # TAB 1: NEWS PREDICTION
 # =========================================================
 with tab_predict:
-    st.markdown('<div class="main-header">Fake vs Real News Detector</div>', unsafe_allow_html=True)
+    st.markdown('<div class="main-header"><i class="fa-solid fa-magnifying-glass" style="font-size: 2rem; color: #2563EB;"></i> Fake vs Real News Detector</div>', unsafe_allow_html=True)
     st.markdown(
         '<div class="sub-header">Classify news headlines and full articles in real-time using '
         'Natural Language Processing (NLP) and Machine Learning.</div>',
@@ -169,10 +274,12 @@ with tab_predict:
         }
     }
     
+    st.markdown('<b><i class="fa-regular fa-lightbulb" style="color: #F59E0B;"></i> Quick Test: Choose a pre-loaded sample or select Custom Input:</b>', unsafe_allow_html=True)
     selected_sample = st.selectbox(
-        "💡 Quick Test: Choose a pre-loaded sample or select Custom Input:",
+        "Select Sample",
         options=list(sample_options.keys()),
-        index=0
+        index=0,
+        label_visibility="collapsed"
     )
     
     default_headline = sample_options[selected_sample]["headline"]
@@ -200,7 +307,7 @@ with tab_predict:
     
     col_btn, col_clear = st.columns([1, 5])
     with col_btn:
-        predict_button = st.button("🚀 Analyze & Predict", type="primary", use_container_width=True)
+        predict_button = st.button("Analyze & Predict", type="primary", use_container_width=True)
     with col_clear:
         if st.button("Clear Input", use_container_width=False):
             st.rerun()
@@ -212,7 +319,7 @@ with tab_predict:
             st.warning("⚠️ Please provide a headline or article content to make a prediction.")
         else:
             if model_choice == "Compare Both Models":
-                st.markdown("### ⚖️ Side-by-Side Model Comparison")
+                st.markdown('<h3><i class="fa-solid fa-scale-balanced" style="color: #2563EB;"></i> Side-by-Side Model Comparison</h3>', unsafe_allow_html=True)
                 comp_results = compare_both_models(input_text, input_headline)
                 
                 col_m1, col_m2 = st.columns(2)
@@ -226,20 +333,23 @@ with tab_predict:
                         is_real = res['prediction'] == 'Real'
                         card_class = "pred-card-real" if is_real else "pred-card-fake"
                         badge_class = "badge-real" if is_real else "badge-fake"
-                        badge_label = "REAL NEWS" if is_real else "FAKE NEWS"
+                        icon_tag = '<i class="fa-solid fa-circle-check"></i>' if is_real else '<i class="fa-solid fa-triangle-exclamation"></i>'
+                        badge_label = f"{icon_tag} REAL NEWS" if is_real else f"{icon_tag} FAKE NEWS"
                         
                         st.markdown(f"""
                         <div class="{card_class}">
-                            <div style="font-size: 0.95rem; font-weight: 600; color: #4B5563; margin-bottom: 8px;">{m_name}</div>
+                            <div style="font-size: 0.95rem; font-weight: 700; color: #4B5563; margin-bottom: 8px;">
+                                <i class="fa-solid fa-brain"></i> {m_name}
+                            </div>
                             <span class="{badge_class}">{badge_label}</span>
-                            <div style="margin-top: 14px; font-size: 1.1rem; font-weight: bold;">
+                            <div style="margin-top: 14px; font-size: 1.15rem; font-weight: bold; white-space: normal;">
                                 Model Confidence: <span style="color: {'#059669' if is_real else '#DC2626'}">{res['confidence']*100:.2f}%</span>
                             </div>
                         </div>
                         """, unsafe_allow_html=True)
                         
-                        st.progress(res['probabilities']['Real'], text=f"Real Probability: {res['probabilities']['Real']*100:.2f}%")
-                        st.progress(res['probabilities']['Fake'], text=f"Fake Probability: {res['probabilities']['Fake']*100:.2f}%")
+                        st.progress(res['probabilities']['Real'], text=f"Real News Probability: {res['probabilities']['Real']*100:.2f}%")
+                        st.progress(res['probabilities']['Fake'], text=f"Fake News Probability: {res['probabilities']['Fake']*100:.2f}%")
             else:
                 res = predict_news(input_text, input_headline, model_choice=model_choice)
                 
@@ -249,15 +359,16 @@ with tab_predict:
                     is_real = res['prediction'] == 'Real'
                     card_class = "pred-card-real" if is_real else "pred-card-fake"
                     badge_class = "badge-real" if is_real else "badge-fake"
-                    badge_label = "REAL NEWS" if is_real else "FAKE NEWS"
+                    icon_tag = '<i class="fa-solid fa-circle-check"></i>' if is_real else '<i class="fa-solid fa-triangle-exclamation"></i>'
+                    badge_label = f"{icon_tag} REAL NEWS" if is_real else f"{icon_tag} FAKE NEWS"
                     
                     st.markdown(f"""
                     <div class="{card_class}">
-                        <div style="font-size: 0.95rem; font-weight: 600; color: #4B5563; margin-bottom: 8px;">
-                            Analyzed using <b>{res['model_used']}</b>
+                        <div style="font-size: 0.95rem; font-weight: 700; color: #4B5563; margin-bottom: 8px;">
+                            <i class="fa-solid fa-brain"></i> Analyzed using <b>{res['model_used']}</b>
                         </div>
                         <span class="{badge_class}">{badge_label}</span>
-                        <div style="margin-top: 14px; font-size: 1.25rem; font-weight: 700;">
+                        <div style="margin-top: 14px; font-size: 1.25rem; font-weight: 700; white-space: normal;">
                             Prediction Confidence: <span style="color: {'#059669' if is_real else '#DC2626'}">{res['confidence']*100:.2f}%</span>
                         </div>
                     </div>
@@ -294,7 +405,7 @@ with tab_predict:
 # TAB 2: MODEL PERFORMANCE DASHBOARD
 # =========================================================
 with tab_dashboard:
-    st.markdown('<div class="main-header">Model Performance Dashboard</div>', unsafe_allow_html=True)
+    st.markdown('<div class="main-header"><i class="fa-solid fa-chart-column" style="font-size: 2rem; color: #2563EB;"></i> Model Performance Dashboard</div>', unsafe_allow_html=True)
     st.markdown(
         '<div class="sub-header">Evaluation metrics calculated on the unseen 20% stratified test dataset '
         '(7,820 articles).</div>',
@@ -318,11 +429,10 @@ with tab_dashboard:
     col_table, col_best = st.columns([3, 2])
     
     with col_table:
-        st.subheader("📋 Evaluation Metrics Comparison Table")
+        st.markdown('<h4><i class="fa-solid fa-table"></i> Evaluation Metrics Comparison Table</h4>', unsafe_allow_html=True)
         csv_path = os.path.join("outputs", "evaluation_results.csv")
         if os.path.exists(csv_path):
             df_eval = pd.read_csv(csv_path)
-            # Format numbers as percentages
             df_display = df_eval.copy()
             for col in ['Accuracy', 'Precision', 'Recall', 'F1-Score']:
                 df_display[col] = df_display[col].apply(lambda x: f"{x*100:.2f}%")
@@ -331,7 +441,7 @@ with tab_dashboard:
             st.warning("Evaluation results CSV not found.")
             
     with col_best:
-        st.subheader("🥇 Best Model Justification")
+        st.markdown('<h4><i class="fa-solid fa-award" style="color: #F59E0B;"></i> Best Model Justification</h4>', unsafe_allow_html=True)
         st.markdown("""
         **Logistic Regression** was selected as the optimal production model:
         - **Accuracy:** **98.84%** vs 95.28% (MultinomialNB)
@@ -348,23 +458,23 @@ with tab_dashboard:
     col_chart1, col_chart2 = st.columns(2)
     
     with col_chart1:
-        st.subheader("📊 Model Metric Comparison Chart")
+        st.markdown('<h4><i class="fa-solid fa-chart-line"></i> Model Metric Comparison Chart (With Grids)</h4>', unsafe_allow_html=True)
         comp_img_path = os.path.join("outputs", "model_comparison.png")
         if os.path.exists(comp_img_path):
-            st.image(comp_img_path, caption="Comparison of Accuracy, Precision, Recall, and F1-score", use_container_width=True)
+            st.image(comp_img_path, caption="Comparison of Accuracy, Precision, Recall, and F1-score with Grid Lines", use_container_width=True)
             
     with col_chart2:
-        st.subheader("🎯 Confusion Matrix Heatmaps")
+        st.markdown('<h4><i class="fa-solid fa-border-all"></i> Confusion Matrix Heatmaps (With Grids)</h4>', unsafe_allow_html=True)
         cm_img_path = os.path.join("outputs", "confusion_matrix.png")
         if os.path.exists(cm_img_path):
-            st.image(cm_img_path, caption="Confusion Matrices evaluated on 7,820 unseen test samples", use_container_width=True)
+            st.image(cm_img_path, caption="Confusion Matrices evaluated on 7,820 unseen test samples with Grid Borders", use_container_width=True)
 
 
 # =========================================================
 # TAB 3: EXPLORATORY DATA ANALYSIS (EDA)
 # =========================================================
 with tab_eda:
-    st.markdown('<div class="main-header">Exploratory Data Analysis (EDA)</div>', unsafe_allow_html=True)
+    st.markdown('<div class="main-header"><i class="fa-solid fa-chart-pie" style="font-size: 2rem; color: #2563EB;"></i> Exploratory Data Analysis (EDA)</div>', unsafe_allow_html=True)
     st.markdown(
         '<div class="sub-header">Statistical exploration and linguistic pattern analysis '
         'of the combined 39,100 deduplicated news articles.</div>',
@@ -385,7 +495,7 @@ with tab_eda:
     st.markdown("---")
     
     # Class Distribution
-    st.subheader("1. Class Distribution Analysis")
+    st.markdown('<h4><i class="fa-solid fa-chart-bar"></i> 1. Class Distribution Analysis</h4>', unsafe_allow_html=True)
     class_img = os.path.join("outputs", "class_distribution.png")
     if os.path.exists(class_img):
         st.image(class_img, use_container_width=True)
@@ -397,7 +507,7 @@ with tab_eda:
     st.markdown("---")
     
     # Text Lengths
-    st.subheader("2. Text Length Distributions (Headlines vs Article Bodies)")
+    st.markdown('<h4><i class="fa-solid fa-text-width"></i> 2. Text Length Distributions (Headlines vs Article Bodies)</h4>', unsafe_allow_html=True)
     c_len1, c_len2 = st.columns(2)
     with c_len1:
         hl_img = os.path.join("outputs", "headline_length_distribution.png")
@@ -419,7 +529,7 @@ with tab_eda:
     st.markdown("---")
     
     # Top Words
-    st.subheader("3. Word Frequency and Vocabulary Analysis")
+    st.markdown('<h4><i class="fa-solid fa-list-ol"></i> 3. Word Frequency and Vocabulary Analysis</h4>', unsafe_allow_html=True)
     c_w1, c_w2 = st.columns(2)
     with c_w1:
         tw_fake = os.path.join("outputs", "top_words_fake.png")
@@ -437,7 +547,7 @@ with tab_eda:
 # TAB 4: ABOUT PROJECT & METHODOLOGY
 # =========================================================
 with tab_about:
-    st.markdown('<div class="main-header">About the Project & Technical Methodology</div>', unsafe_allow_html=True)
+    st.markdown('<div class="main-header"><i class="fa-solid fa-book-open" style="font-size: 2rem; color: #2563EB;"></i> About the Project & Technical Methodology</div>', unsafe_allow_html=True)
     st.markdown(
         '<div class="sub-header">Comprehensive documentation of the machine learning pipeline, '
         'algorithms, and implementation decisions.</div>',
@@ -499,5 +609,6 @@ with tab_about:
     - **Text Cleaning:** Python Regular Expressions (`re`)
     - **Model Persistence:** Joblib
     - **Visualization:** Matplotlib, Seaborn
+    - **Icons:** Font Awesome 6
     - **Web Framework:** Streamlit
     """)
