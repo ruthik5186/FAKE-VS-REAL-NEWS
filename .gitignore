@@ -1,0 +1,25 @@
+# Large CSV dataset files (>50MB exceeds GitHub push limits)
+dataset/*.csv
+
+# Python Bytecode and Cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Environments
+venv/
+env/
+.env
+ENV/
+
+# Jupyter Notebook Checkpoints
+.ipynb_checkpoints*/
+*/.ipynb_checkpoints/*
+
+# Streamlit Local Runtime
+.streamlit/
+
+# OS Specific
+.DS_Store
+Thumbs.db
