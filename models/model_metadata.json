@@ -1,0 +1,47 @@
+{
+    "best_model": "Logistic Regression",
+    "justification": "Logistic Regression achieved superior overall performance with Accuracy of 98.84% and F1-score of 98.93%, compared to Naive Bayes (95.28% Accuracy, 95.64% F1-score). Logistic Regression provides optimal trade-off between precision and recall on high-dimensional TF-IDF vectors.",
+    "random_state": 42,
+    "test_size": 0.2,
+    "train_samples": 31280,
+    "test_samples": 7820,
+    "tfidf_max_features": 10000,
+    "tfidf_ngram_range": [
+        1,
+        2
+    ],
+    "models": {
+        "Multinomial Naive Bayes": {
+            "accuracy": 0.9528132992327366,
+            "precision": 0.9583135954523923,
+            "recall": 0.9544703939608398,
+            "f1_score": 0.9563881337903322,
+            "confusion_matrix": [
+                [
+                    3405,
+                    176
+                ],
+                [
+                    193,
+                    4046
+                ]
+            ]
+        },
+        "Logistic Regression": {
+            "accuracy": 0.9883631713554987,
+            "precision": 0.9834498834498835,
+            "recall": 0.9952819061099316,
+            "f1_score": 0.989330519404385,
+            "confusion_matrix": [
+                [
+                    3510,
+                    71
+                ],
+                [
+                    20,
+                    4219
+                ]
+            ]
+        }
+    }
+}
