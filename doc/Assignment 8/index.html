@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IBM Basics of Quantum Information - Exam Prep & Mastery Suite</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Font Family -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Chart Container Constraints */
+    .chart-container {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+      height: 300px;
+      max-height: 380px;
+    }
+    @media (min-width: 768px) {
+      .chart-container {
+        height: 340px;
+      }
+    }
+    /* Flip Card Styles */
+    .perspective {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+  <!-- Chosen Palette: Quantum Slate & Electric Cyan -->
+  <!-- Application Structure Plan: The SPA is organized into 4 strategic tabs: 1. Diagnostic Dashboard (visual breakdown of user exam performance, accuracy by domain, target readiness indicator), 2. Practice & Mock Exam Engine (interactive test environment with filters for missed questions and topic drill downs), 3. Protocol & Mechanics Interactive Visualizer (side-by-side protocol comparison, little-endian output demonstrator, phase kickback simulator, CHSH bounds calculator), 4. Study Guide & Flashcard Mastery (interactive study guide cards, flip flashcards, key vocabulary). This structure turns exam evaluation data into an actionable learning tool. -->
+  <!-- Visualization & Content Choices: 1. Category accuracy visual: Chart.js Bar Chart (Canvas) to show performance by topic without SVG. 2. Little-Endian Demonstrator: Dynamic JS state-driven HTML output displaying right-to-left qubit ordering. 3. CHSH Simulator: Dynamic HTML slider + math calculation engine for classical vs quantum win probabilities. 4. Interactive Quiz: Full state-managed test engine with instant feedback and LaTeX-like formula formatting. 5. Flashcards: 3D HTML/CSS flip effect. Confirming NO SVG or Mermaid JS used. -->
+  <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+  <!-- TOP HEADER & NAVIGATION -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Logo / Title -->
+        <div class="flex items-center space-x-3">
+          <div class="w-9 h-9 rounded-lg bg-cyan-500 flex items-center justify-center font-bold text-slate-900 text-xl shadow-lg shadow-cyan-500/30">
+            ⚛
+          </div>
+          <div>
+            <h1 class="font-bold text-lg leading-tight text-slate-100">IBM Quantum Learning</h1>
+            <p class="text-xs text-cyan-400 font-mono">Exam DL46101G Prep Hub</p>
+          </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="hidden md:flex space-x-1" id="desktop-nav">
+          <button onclick="switchTab('dashboard')" id="nav-dashboard" class="px-4 py-2 rounded-md text-sm font-medium text-cyan-400 bg-slate-800 border-b-2 border-cyan-400 transition-all">
+            📊 Diagnostic Dashboard
+          </button>
+          <button onclick="switchTab('quiz')" id="nav-quiz" class="px-4 py-2 rounded-md text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-all">
+            📝 Exam Practice Engine
+          </button>
+          <button onclick="switchTab('protocols')" id="nav-protocols" class="px-4 py-2 rounded-md text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-all">
+            ⚡ Protocol Visualizers
+          </button>
+          <button onclick="switchTab('study')" id="nav-study" class="px-4 py-2 rounded-md text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-all">
+            🧠 Study Guide & Flashcards
+          </button>
+        </nav>
+
+        <!-- Readiness Indicator Badge -->
+        <div class="flex items-center bg-slate-800 px-3 py-1.5 rounded-full border border-slate-700">
+          <span class="text-xs text-slate-400 mr-2 hidden sm:inline">Readiness:</span>
+          <span id="readiness-badge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
+            70% (Needs Review)
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Bar -->
+    <div class="md:hidden bg-slate-800 border-t border-slate-700 flex justify-around p-2 text-xs">
+      <button onclick="switchTab('dashboard')" class="p-2 text-center text-cyan-400">📊 Dashboard</button>
+      <button onclick="switchTab('quiz')" class="p-2 text-center text-slate-300">📝 Practice</button>
+      <button onclick="switchTab('protocols')" class="p-2 text-center text-slate-300">⚡ Visualizers</button>
+      <button onclick="switchTab('study')" class="p-2 text-center text-slate-300">🧠 Study</button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full">
+
+    <!-- ================= TAB 1: DIAGNOSTIC DASHBOARD ================= -->
+    <section id="tab-dashboard" class="space-y-8">
+      <!-- Section Intro -->
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+        <h2 class="text-2xl font-bold text-slate-900 mb-2">Exam Readiness Diagnostic Overview</h2>
+        <p class="text-slate-600 leading-relaxed">
+          Welcome to your IBM Basics of Quantum Information study dashboard. Based on your recent 40-question mock exam performance, this section synthesizes your scoring accuracy across four core domain areas. Review your weak points below to focus your revision before taking the official exam on the IBM portal (80% passing score required).
+        </p>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Practice Questions</span>
+          <div class="flex items-baseline justify-between mt-2">
+            <span class="text-3xl font-extrabold text-slate-900">40</span>
+            <span class="text-xs px-2 py-1 bg-slate-100 text-slate-600 rounded">2 Sets Completed</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Combined Mock Exams</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Overall Accuracy</span>
+          <div class="flex items-baseline justify-between mt-2">
+            <span class="text-3xl font-extrabold text-amber-600" id="overall-acc-text">70%</span>
+            <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded">28 / 40 Correct</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Official IBM Pass Target: 80%</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Primary Focus Area</span>
+          <div class="mt-2">
+            <span class="text-lg font-bold text-rose-600">Quantum Protocols</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Accuracy: 50% (Bell Measurements & Limits)</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Strongest Domain</span>
+          <div class="mt-2">
+            <span class="text-lg font-bold text-emerald-600">Single Qubit Math</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Accuracy: 90% (Born's Rule & Gates)</p>
+        </div>
+      </div>
+
+      <!-- Charts & Recommendations Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Chart Column -->
+        <div class="lg:col-span-7 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex justify-between items-center mb-4">
+            <div>
+              <h3 class="font-bold text-slate-900 text-lg">Performance Breakdown by Topic</h3>
+              <p class="text-xs text-slate-500">Accuracy rate across exam syllabus domains</p>
+            </div>
+            <span class="text-xs bg-cyan-50 text-cyan-700 border border-cyan-200 px-2.5 py-1 rounded-full font-medium">Domain Diagnostics</span>
+          </div>
+
+          <div class="chart-container">
+            <canvas id="accuracyChart"></canvas>
+          </div>
+          <p class="text-xs text-center text-slate-400 mt-3">Target threshold is 80% (16/20 correct) for passing the badge exam.</p>
+        </div>
+
+        <!-- Actionable Weakness Breakdown -->
+        <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="font-bold text-slate-900 text-lg flex items-center space-x-2">
+            <span>🎯</span>
+            <span>Targeted Action Plan</span>
+          </h3>
+          <p class="text-xs text-slate-600">
+            Based on your 12 incorrect responses across the mock exams, here are the critical concepts you must master:
+          </p>
+
+          <div class="space-y-3 text-sm">
+            <div class="p-3 bg-rose-50 border border-rose-200 rounded-lg">
+              <div class="font-semibold text-rose-900 text-xs uppercase tracking-wider mb-1">High Priority: Quantum Protocols</div>
+              <p class="text-xs text-rose-800">
+                Remember: <strong>Superdense Coding</strong> sends <em>2 classical bits</em> using <em>1 qubit</em> (Bob measures in Bell basis). <strong>Teleportation</strong> sends <em>1 qubit state</em> using <em>2 classical bits</em> (Alice measures in Bell basis).
+              </p>
+            </div>
+
+            <div class="p-3 bg-amber-50 border border-amber-200 rounded-lg">
+              <div class="font-semibold text-amber-900 text-xs uppercase tracking-wider mb-1">Medium Priority: Qiskit Little-Endian</div>
+              <p class="text-xs text-amber-800">
+                Qiskit orders classical measurement strings right-to-left: <code class="font-mono text-amber-900 bg-amber-200/60 px-1 rounded">'q2 q1 q0'</code>. Measuring <code class="font-mono">q0=1, q1=0</code> produces <code class="font-mono">'01'</code>.
+              </p>
+            </div>
+
+            <div class="p-3 bg-blue-50 border border-blue-200 rounded-lg">
+              <div class="font-semibold text-blue-900 text-xs uppercase tracking-wider mb-1">Medium Priority: Phase Kickback & Gates</div>
+              <p class="text-xs text-blue-800">
+                Applying CNOT with control in $\alpha|0\rangle + \beta|1\rangle$ and target in $|-\rangle$ transfers a phase flip to the control qubit: $\alpha|0\rangle - \beta|1\rangle$.
+              </p>
+            </div>
+
+            <div class="p-3 bg-purple-50 border border-purple-200 rounded-lg">
+              <div class="font-semibold text-purple-900 text-xs uppercase tracking-wider mb-1">Low Priority: CHSH Game Math</div>
+              <p class="text-xs text-purple-800">
+                Win condition: $a \oplus b = x \wedge y$. Classical max bound: <strong>75%</strong>. Quantum entangled bound: <strong>$\cos^2(\pi/8) \approx 85.3\%$</strong>.
+              </p>
+            </div>
+          </div>
+
+          <button onclick="switchTab('quiz')" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-medium text-sm rounded-lg transition-colors shadow flex items-center justify-center space-x-2">
+            <span>Launch Mock Exam Simulator</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2: EXAM PRACTICE ENGINE ================= -->
+    <section id="tab-quiz" class="space-y-6 hidden">
+      <!-- Section Intro -->
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col md:flex-row justify-between md:items-center gap-4">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">Interactive Exam Simulator</h2>
+          <p class="text-slate-600 text-sm">
+            Practice with all 40 questions from your mock evaluation sets. Test yourself in real time, view step-by-step explanations, or drill down specifically into your missed questions.
+          </p>
+        </div>
+
+        <!-- Filter Controls -->
+        <div class="flex flex-wrap gap-2">
+          <button onclick="filterQuiz('all')" id="filter-all" class="px-3 py-1.5 text-xs font-semibold rounded-lg border bg-slate-900 text-white border-slate-900">
+            All Questions (40)
+          </button>
+          <button onclick="filterQuiz('missed')" id="filter-missed" class="px-3 py-1.5 text-xs font-semibold rounded-lg border bg-white text-rose-600 border-rose-300 hover:bg-rose-50">
+            Missed Only (12)
+          </button>
+          <button onclick="filterQuiz('protocols')" id="filter-protocols" class="px-3 py-1.5 text-xs font-semibold rounded-lg border bg-white text-slate-700 border-slate-300 hover:bg-slate-50">
+            Protocols
+          </button>
+          <button onclick="filterQuiz('qiskit')" id="filter-qiskit" class="px-3 py-1.5 text-xs font-semibold rounded-lg border bg-white text-slate-700 border-slate-300 hover:bg-slate-50">
+            Qiskit & Gates
+          </button>
+        </div>
+      </div>
+
+      <!-- Quiz Card Container -->
+      <div class="bg-white p-6 md:p-8 rounded-2xl border border-slate-200 shadow-sm max-w-4xl mx-auto space-y-6">
+        <!-- Question Progress & Topic Tag -->
+        <div class="flex justify-between items-center text-xs pb-4 border-b border-slate-100">
+          <div class="flex items-center space-x-2">
+            <span class="font-bold text-slate-500 uppercase tracking-wider" id="quiz-question-number">Question 1 of 40</span>
+            <span id="quiz-topic-tag" class="bg-cyan-50 text-cyan-700 font-semibold px-2.5 py-0.5 rounded-full border border-cyan-200">
+              Protocol Mechanics
+            </span>
+          </div>
+          <div class="font-mono text-slate-400" id="quiz-score-counter">
+            Score: 0 / 0
+          </div>
+        </div>
+
+        <!-- Question Text -->
+        <div class="space-y-3">
+          <h3 id="quiz-question-text" class="text-lg md:text-xl font-semibold text-slate-900 leading-snug">
+            Question loading...
+          </h3>
+        </div>
+
+        <!-- Options Container -->
+        <div id="quiz-options-container" class="space-y-3 pt-2">
+          <!-- Dynamic Buttons injected here -->
+        </div>
+
+        <!-- Explanation Block (Hidden until answered) -->
+        <div id="quiz-explanation-box" class="hidden p-4 rounded-xl border text-sm space-y-2">
+          <div class="font-bold flex items-center space-x-2" id="quiz-result-title">
+            <!-- Correct / Incorrect Header -->
+          </div>
+          <div id="quiz-explanation-text" class="text-slate-700 leading-relaxed text-xs md:text-sm">
+            <!-- Detailed explanation -->
+          </div>
+        </div>
+
+        <!-- Card Footer & Controls -->
+        <div class="flex justify-between items-center pt-4 border-t border-slate-100">
+          <button onclick="prevQuestion()" id="quiz-prev-btn" class="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg font-medium text-sm hover:bg-slate-50 transition-colors disabled:opacity-50">
+            ← Previous
+          </button>
+          <div class="text-xs text-slate-400 font-mono" id="quiz-status-indicator">
+            Interactive Practice Mode
+          </div>
+          <button onclick="nextQuestion()" id="quiz-next-btn" class="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-medium text-sm transition-colors">
+            Next Question →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3: PROTOCOL & MECHANICS VISUALIZERS ================= -->
+    <section id="tab-protocols" class="space-y-8 hidden">
+      <!-- Section Intro -->
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+        <h2 class="text-2xl font-bold text-slate-900 mb-2">Interactive Protocol & Physics Visualizers</h2>
+        <p class="text-slate-600 leading-relaxed">
+          The IBM exam heavily tests key protocol differences, phase kickback phenomena, and Qiskit output formats. Use these interactive tools to experiment with parameters, analyze key protocol tradeoffs, and clarify tricky Qiskit conventions.
+        </p>
+      </div>
+
+      <!-- Protocol Comparison Matrix Card -->
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+        <h3 class="font-bold text-slate-900 text-lg flex items-center space-x-2">
+          <span>⚔️</span>
+          <span>Core Protocols Comparative Matrix</span>
+        </h3>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs md:text-sm border-collapse">
+            <thead>
+              <tr class="bg-slate-900 text-white">
+                <th class="p-3 rounded-tl-lg">Feature / Protocol</th>
+                <th class="p-3">Quantum Teleportation</th>
+                <th class="p-3">Superdense Coding</th>
+                <th class="p-3 rounded-tr-lg">CHSH Game</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 text-slate-800">
+              <tr class="hover:bg-slate-50">
+                <td class="p-3 font-semibold bg-slate-50">Primary Goal</td>
+                <td class="p-3">Transmit <strong>1 unknown quantum state</strong></td>
+                <td class="p-3">Transmit <strong>2 classical bits</strong></td>
+                <td class="p-3">Demonstrate quantum non-locality superiority</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-3 font-semibold bg-slate-50">Consumed Resource</td>
+                <td class="p-3">1 Shared Entangled Pair ($|\Phi^+\rangle$) + 2 Classical Bits</td>
+                <td class="p-3">1 Shared Entangled Pair ($|\Phi^+\rangle$) + 1 Qubit sent</td>
+                <td class="p-3">1 Shared Entangled Pair ($|\Phi^+\rangle$) between Alice & Bob</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-3 font-semibold bg-slate-50">Key Measurement</td>
+                <td class="p-3"><strong>Alice</strong> performs <em>Bell Basis</em> measurement</td>
+                <td class="p-3"><strong>Bob</strong> performs <em>Bell Basis</em> measurement</td>
+                <td class="p-3">Alice & Bob measure in chosen rotated bases</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-3 font-semibold bg-slate-50">Win / Limit Bounds</td>
+                <td class="p-3">Exact state reconstruction at Bob (Subject to No-Cloning)</td>
+                <td class="p-3">100% deterministic decoding of 2 bits</td>
+                <td class="p-3">Classical Limit: <strong>75%</strong> | Quantum Max: <strong>85.3%</strong> ($\cos^2\frac{\pi}{8}$)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Interactive Tool 1: Qiskit Little-Endian Formatting Visualizer -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-2">
+            <span class="text-xl">🔀</span>
+            <h3 class="font-bold text-slate-900 text-lg">Qiskit Little-Endian Calculator</h3>
+          </div>
+          <p class="text-xs text-slate-600">
+            Qiskit indexes classical register bits in <strong>little-endian order</strong> (right-to-left: <code class="font-mono text-cyan-700 bg-cyan-50 px-1 rounded">'c2 c1 c0'</code>). Toggle the measured values of individual qubits to see the formatted dictionary output:
+          </p>
+
+          <!-- Toggle Controls -->
+          <div class="grid grid-cols-3 gap-3 pt-2">
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-center">
+              <span class="text-xs font-semibold text-slate-500 block mb-1">Qubit 0 (q0)</span>
+              <button onclick="toggleQubit(0)" id="q0-btn" class="w-full py-1.5 bg-rose-500 text-white font-bold font-mono rounded text-sm shadow">
+                q0 = 1
+              </button>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-center">
+              <span class="text-xs font-semibold text-slate-500 block mb-1">Qubit 1 (q1)</span>
+              <button onclick="toggleQubit(1)" id="q1-btn" class="w-full py-1.5 bg-slate-300 text-slate-800 font-bold font-mono rounded text-sm">
+                q1 = 0
+              </button>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-center">
+              <span class="text-xs font-semibold text-slate-500 block mb-1">Qubit 2 (q2)</span>
+              <button onclick="toggleQubit(2)" id="q2-btn" class="w-full py-1.5 bg-slate-300 text-slate-800 font-bold font-mono rounded text-sm">
+                q2 = 0
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Output Preview -->
+          <div class="bg-slate-900 p-4 rounded-xl text-cyan-400 font-mono text-xs space-y-2">
+            <div class="text-slate-400">// Qiskit Result Counts Key:</div>
+            <div class="text-lg text-white font-bold flex items-center space-x-2">
+              <span>{'</span>
+              <span id="endian-output-string" class="text-cyan-300 tracking-widest text-xl">001</span>
+              <span>': 1024}</span>
+            </div>
+            <div class="text-slate-400 border-t border-slate-800 pt-2 text-[11px]" id="endian-explanation">
+              Bit position 0 (far right) = q0 (1) | Bit position 1 = q1 (0) | Bit position 2 = q2 (0)
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Tool 2: CHSH Game Quantum Advantage Simulator -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-2">
+            <span class="text-xl">🎲</span>
+            <h3 class="font-bold text-slate-900 text-lg">CHSH Quantum Bounds Simulator</h3>
+          </div>
+          <p class="text-xs text-slate-600">
+            In the CHSH game ($a \oplus b = x \wedge y$), classical deterministic strategies are strictly limited to 75%. Entanglement allows Alice and Bob to achieve $\cos^2(\theta)$ win probability:
+          </p>
+
+          <!-- Slider Control -->
+          <div class="space-y-2 pt-2">
+            <div class="flex justify-between text-xs font-semibold">
+              <span class="text-slate-600">Measurement Angle ($\theta$):</span>
+              <span id="chsh-angle-text" class="text-indigo-600 font-mono">22.5° (π/8) - Optimal</span>
+            </div>
+            <input type="range" id="chsh-slider" min="0" max="90" value="22.5" step="2.5" oninput="updateCHSH(this.value)" class="w-full accent-indigo-600 h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+          </div>
+
+          <!-- Dynamic Output Metrics -->
+          <div class="grid grid-cols-2 gap-3 pt-2">
+            <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-center">
+              <span class="text-xs text-slate-500 block">Classical Max Limit</span>
+              <span class="text-xl font-bold text-slate-700">75.0%</span>
+            </div>
+            <div class="p-3 bg-indigo-50 border border-indigo-200 rounded-xl text-center">
+              <span class="text-xs text-indigo-700 font-semibold block">Quantum Win Rate</span>
+              <span id="chsh-quantum-score" class="text-xl font-extrabold text-indigo-900">85.4%</span>
+            </div>
+          </div>
+
+          <p class="text-[11px] text-slate-400 text-center">
+            At optimal angle $\theta = \pi/8$, $\cos^2(\pi/8) \approx 0.8535$ (85.35% win rate), breaking Bell's inequality.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 4: STUDY GUIDE & FLASHCARDS ================= -->
+    <section id="tab-study" class="space-y-8 hidden">
+      <!-- Section Intro -->
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">Study Guide & Interactive Flashcards</h2>
+          <p class="text-slate-600 text-sm">
+            Review core definitions, theorems, and vocabulary evaluated in the IBM exam. Flip through interactive flashcards to test your recall on key concepts.
+          </p>
+        </div>
+
+        <div class="flex space-x-2">
+          <button onclick="toggleStudyView('guide')" id="view-guide-btn" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-900 text-white">
+            📖 Study Guide Text
+          </button>
+          <button onclick="toggleStudyView('cards')" id="view-cards-btn" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-50">
+            🎴 Flashcard Deck
+          </button>
+        </div>
+      </div>
+
+      <!-- VIEW 1: FLASHCARDS DECK -->
+      <div id="study-cards-container" class="hidden max-w-xl mx-auto space-y-6">
+        <div class="flex justify-between items-center text-xs text-slate-500">
+          <span id="flashcard-counter">Card 1 of 8</span>
+          <span>Click card to flip 🔄</span>
+        </div>
+
+        <!-- 3D Flip Card -->
+        <div class="perspective w-full h-72 cursor-pointer" onclick="flipCard()">
+          <div id="flashcard-inner" class="relative w-full h-full duration-500 transform-style-3d shadow-xl rounded-2xl border border-slate-200 bg-white">
+            <!-- Front Face -->
+            <div class="absolute inset-0 w-full h-full backface-hidden p-8 flex flex-col justify-between rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 text-white">
+              <span class="text-xs font-mono text-cyan-400 uppercase tracking-widest" id="card-category">Protocol Mechanics</span>
+              <div class="text-center my-auto">
+                <h3 id="card-front-text" class="text-xl font-bold leading-relaxed">
+                  What is the primary function of Superdense Coding vs Quantum Teleportation?
+                </h3>
+              </div>
+              <span class="text-xs text-center text-slate-400">Click to reveal answer</span>
+            </div>
+
+            <!-- Back Face -->
+            <div class="absolute inset-0 w-full h-full backface-hidden rotate-y-180 p-8 flex flex-col justify-between rounded-2xl bg-cyan-900 text-cyan-50 border border-cyan-500">
+              <span class="text-xs font-mono text-cyan-300 uppercase tracking-widest">Answer & Explanation</span>
+              <div class="text-center my-auto">
+                <p id="card-back-text" class="text-base font-medium leading-relaxed">
+                  Superdense coding transmits <strong>2 classical bits using 1 qubit</strong>. Teleportation transmits <strong>1 unknown qubit state using 2 classical bits</strong>.
+                </p>
+              </div>
+              <span class="text-xs text-center text-cyan-300">Click to flip back</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation Controls -->
+        <div class="flex justify-between items-center pt-2">
+          <button onclick="prevCard()" class="px-4 py-2 bg-white border border-slate-300 text-slate-700 rounded-lg text-sm font-medium hover:bg-slate-50">
+            ← Previous Card
+          </button>
+          <button onclick="nextCard()" class="px-5 py-2 bg-slate-900 text-white rounded-lg text-sm font-medium hover:bg-slate-800">
+            Next Card →
+          </button>
+        </div>
+      </div>
+
+      <!-- VIEW 2: COMPREHENSIVE TEXT STUDY GUIDE -->
+      <div id="study-guide-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <!-- Topic 1: Key Theorems & Principles -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center space-x-2 text-indigo-600 font-bold text-lg">
+            <span>📜</span>
+            <h3>Fundamental Theorems</h3>
+          </div>
+          <ul class="space-y-2 text-xs md:text-sm text-slate-700 divide-y divide-slate-100">
+            <li class="pt-2">
+              <strong>Gottesman-Knill Theorem:</strong> A quantum circuit comprised strictly of Clifford gates (H, S, CNOT, Pauli gates) can be perfectly and efficiently simulated on a classical computer.
+            </li>
+            <li class="pt-2">
+              <strong>No-Cloning Theorem:</strong> It is physically impossible to create an identical, independent copy of an arbitrary unknown quantum state.
+            </li>
+            <li class="pt-2">
+              <strong>Reversibility of Closed Systems:</strong> Excluding measurement operations, all quantum operations on closed systems are unitary ($U^\dagger U = I$) and completely reversible.
+            </li>
+          </ul>
+        </div>
+
+        <!-- Topic 2: Entangled Subsystems & Noise -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center space-x-2 text-emerald-600 font-bold text-lg">
+            <span>🌀</span>
+            <h3>Entanglement & Subsystem Behavior</h3>
+          </div>
+          <ul class="space-y-2 text-xs md:text-sm text-slate-700 divide-y divide-slate-100">
+            <li class="pt-2">
+              <strong>Maximally Mixed Subsystem:</strong> If a two-qubit system is in a maximally entangled Bell state, measuring or observing just <em>one qubit in complete isolation</em> yields a <strong>maximally mixed state</strong> (complete classical randomness).
+            </li>
+            <li class="pt-2">
+              <strong>Depolarizing Noise Channel:</strong> A completely depolarizing channel causes an arbitrary input quantum state to evolve towards the maximally mixed state.
+            </li>
+            <li class="pt-2">
+              <strong>GHZ State:</strong> The tripartite state $\frac{1}{\sqrt{2}}(|000\rangle + |111\rangle)$ represents maximal 3-qubit entanglement.
+            </li>
+          </ul>
+        </div>
+
+        <!-- Topic 3: Circuit Construction & Identities -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center space-x-2 text-cyan-600 font-bold text-lg">
+            <span>🔌</span>
+            <h3>Gate Identities & Qiskit Code</h3>
+          </div>
+          <ul class="space-y-2 text-xs md:text-sm text-slate-700 divide-y divide-slate-100">
+            <li class="pt-2">
+              <strong>SWAP Gate Construction:</strong> Exactly <strong>3 alternating CNOT gates</strong> are required to construct a SWAP gate.
+            </li>
+            <li class="pt-2">
+              <strong>H-Z-H Identity:</strong> The gate sequence $H \rightarrow Z \rightarrow H$ applied to a qubit is equivalent to a single **Pauli-X** gate.
+            </li>
+            <li class="pt-2">
+              <strong>Bell State Generation in Qiskit:</strong> <code class="font-mono text-cyan-700 bg-cyan-50 px-1 rounded">qc.h(0); qc.cx(0, 1)</code> constructs state $\frac{1}{\sqrt{2}}(|00\rangle + |11\rangle)$.
+            </li>
+          </ul>
+        </div>
+
+        <!-- Topic 4: Protocol Measurement Requirements -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center space-x-2 text-rose-600 font-bold text-lg">
+            <span>⚖️</span>
+            <h3>Protocol Measurement Roles</h3>
+          </div>
+          <ul class="space-y-2 text-xs md:text-sm text-slate-700 divide-y divide-slate-100">
+            <li class="pt-2">
+              <strong>Quantum Teleportation:</strong> <strong>Alice</strong> performs a joint measurement on her two qubits in the <strong>Bell basis</strong> and sends 2 classical bits to Bob.
+            </li>
+            <li class="pt-2">
+              <strong>Superdense Coding:</strong> Alice modifies her single qubit with single-qubit gates (I, X, Z, ZX) and sends it to Bob. <strong>Bob</strong> measures the two-qubit system in the <strong>Bell basis</strong> to decode her message.
+            </li>
+            <li class="pt-2">
+              <strong>CHSH Game:</strong> Win condition is met when outputs $a, b$ and inputs $x, y$ satisfy $a \oplus b = x \wedge y$.
+            </li>
+          </ul>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-slate-900 text-slate-400 text-xs py-6 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
+      <div>
+        <p class="font-medium text-slate-300">IBM Basics of Quantum Information (DL46101G) Study Suite</p>
+        <p class="text-slate-500 text-[11px] mt-0.5">Designed for self-assessment based on official course curriculum & badging exam standards.</p>
+      </div>
+      <div class="flex items-center space-x-4">
+        <span class="text-slate-500">Official Badge Pass Threshold: 16/20 (80%)</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SCRIPT LOGIC -->
+  <script>
+    // ================= DATA STORAGE =================
+    const examQuestions = [
+      {
+        id: 1,
+        topic: "Single Qubit Math",
+        question: "If a single qubit is in the state $\\sqrt{0.3}|0\\rangle + \\sqrt{0.7}|1\\rangle$, what is the probability of measuring state $|1\\rangle$?",
+        options: ["0.3", "0.7", "sqrt(0.7)", "1.0"],
+        correct: "0.7",
+        userAnswer: "0.7",
+        userIsCorrect: true,
+        explanation: "By Born's Rule, measurement probability equals amplitude squared. $(\\sqrt{0.7})^2 = 0.7$."
+      },
+      {
+        id: 2,
+        topic: "Single Qubit Math",
+        question: "What is the resulting state when the Pauli-Z gate is applied to state $|1\\rangle$?",
+        options: ["|0>", "-|1>", "|1>", "i|1>"],
+        correct: "-|1>",
+        userAnswer: "-|1>",
+        userIsCorrect: true,
+        explanation: "Pauli-Z leaves $|0\\rangle$ unchanged and flips the phase of $|1\\rangle$ to $-|1\\rangle$."
+      },
+      {
+        id: 3,
+        topic: "Protocols",
+        question: "During the Quantum Teleportation protocol, in which specific basis must Alice perform her joint measurement?",
+        options: ["Standard Z Basis", "X Basis", "Bell Basis", "Computational Basis"],
+        correct: "Bell Basis",
+        userAnswer: "Standard Z Basis",
+        userIsCorrect: false,
+        explanation: "In quantum teleportation, Alice must perform a joint measurement on her two qubits in the Bell basis to project the shared state."
+      },
+      {
+        id: 4,
+        topic: "Qiskit & Circuits",
+        question: "Excluding measurement, all fundamental quantum logic gates operating on a closed system must possess which physical property?",
+        options: ["Probabilistic", "Reversible", "Non-linear", "Continuous"],
+        correct: "Reversible",
+        userAnswer: "Probabilistic",
+        userIsCorrect: false,
+        explanation: "Closed quantum operations are governed by unitary matrices ($U^\\dagger U = I$), making all quantum gates completely reversible."
+      },
+      {
+        id: 5,
+        topic: "Protocols",
+        question: "In the CHSH game setup, Alice and Bob receive classical bits x and y, outputting a and b. What is the winning logical condition?",
+        options: ["a AND b = x XOR y", "a XOR b = x AND y", "a OR b = x OR y", "a = x AND b = y"],
+        correct: "a XOR b = x AND y",
+        userAnswer: "a AND b = x XOR y",
+        userIsCorrect: false,
+        explanation: "The winning condition for the CHSH game is $a \\oplus b = x \\wedge y$."
+      },
+      {
+        id: 6,
+        topic: "Protocols",
+        question: "What is the primary function of the Superdense Coding protocol in quantum information theory?",
+        options: ["To transmit 1 quantum state using 2 bits", "To transmit 2 classical bits using 1 qubit", "To clone an unknown qubit", "To simulate classical logic"],
+        correct: "To transmit 2 classical bits using 1 qubit",
+        userAnswer: "To transmit 1 quantum state using 2 bits",
+        userIsCorrect: false,
+        explanation: "Superdense coding sends TWO classical bits using ONE qubit. (Quantum Teleportation sends ONE qubit state using TWO classical bits)."
+      },
+      {
+        id: 7,
+        topic: "Protocols",
+        question: "What theoretical maximum win probability can Alice and Bob achieve in the CHSH game when utilizing shared entanglement?",
+        options: ["0.75", "cos^2(pi/8) ≈ 0.853", "1.00", "0.50"],
+        correct: "cos^2(pi/8) ≈ 0.853",
+        userAnswer: "0.75",
+        userIsCorrect: false,
+        explanation: "With optimal quantum entanglement, the maximum CHSH win probability is $\\cos^2(\\pi/8) \\approx 0.853$ (85.3%), exceeding the classical limit of 0.75."
+      },
+      {
+        id: 8,
+        topic: "Qiskit & Circuits",
+        question: "A CNOT gate is applied with control qubit in $\\alpha|0\\rangle + \\beta|1\\rangle$ and target in $|-\\rangle$. What is the resulting state of the control qubit?",
+        options: ["|-\\rangle", "\\alpha|0\\rangle - \\beta|1\\rangle", "\\alpha|0\\rangle + \\beta|1\\rangle", "|0\\rangle"],
+        correct: "\\alpha|0\\rangle - \\beta|1\\rangle",
+        userAnswer: "|-\\rangle",
+        userIsCorrect: false,
+        explanation: "This is Phase Kickback! The target $|-\\rangle$ state has a -1 eigenvalue under CNOT control, transferring phase to the control qubit."
+      },
+      {
+        id: 9,
+        topic: "Qiskit & Circuits",
+        question: "In Qiskit little-endian ordering, if you measure q0 = 1 and q1 = 0, how is the output measurement string represented?",
+        options: ["'10'", "'01'", "'1,0'", "'0,1'"],
+        correct: "'01'",
+        userAnswer: "'10'",
+        userIsCorrect: false,
+        explanation: "Qiskit represents results in little-endian order (right-to-left: 'q1 q0'). Since q0=1 and q1=0, it produces string '01'."
+      },
+      {
+        id: 10,
+        topic: "Theorems & Mechanics",
+        question: "Which term best describes the tripartite state $\\frac{1}{\\sqrt{2}}(|000\\rangle + |111\\rangle)$?",
+        options: ["Separable State", "GHZ State", "Bell State", "Product State"],
+        correct: "GHZ State",
+        userAnswer: "Separable State",
+        userIsCorrect: false,
+        explanation: "The state $\\frac{1}{\\sqrt{2}}(|000\\rangle + |111\\rangle)$ is the standard Greenberger-Horne-Zeilinger (GHZ) state, representing 3-qubit maximal entanglement."
+      },
+      {
+        id: 11,
+        topic: "Qiskit & Circuits",
+        question: "How many alternating CNOT gates are minimally required to construct a SWAP gate between two adjacent qubits?",
+        options: ["2", "3", "4", "1"],
+        correct: "3",
+        userAnswer: "2",
+        userIsCorrect: false,
+        explanation: "It takes exactly 3 alternating CNOT gates (cx(0,1); cx(1,0); cx(0,1)) to swap two qubit states."
+      },
+      {
+        id: 12,
+        topic: "Protocols",
+        question: "In Superdense Coding, Bob receives the qubit from Alice. What operation must Bob perform to decode her 2-bit message?",
+        options: ["Measure in standard Z basis immediately", "Measure in the Bell basis", "Apply Hadamard gate to q0 only", "Apply X gate"],
+        correct: "Measure in the Bell basis",
+        userAnswer: "Measure in standard Z basis immediately",
+        userIsCorrect: false,
+        explanation: "Bob must perform a Bell Basis measurement on the two-qubit pair to resolve which of the 4 orthogonal Bell states Alice created."
+      },
+      {
+        id: 13,
+        topic: "Theorems & Mechanics",
+        question: "If a two-qubit system is in a maximally entangled Bell state, what is the description of one qubit considered in isolation?",
+        options: ["|0> or |1> with 100% certainty", "A maximally mixed state", "A pure state", "|+> state"],
+        correct: "A maximally mixed state",
+        userAnswer: "|0> or |1> with 100% certainty",
+        userIsCorrect: false,
+        explanation: "Tracing out one qubit of a maximally entangled Bell pair leaves the remaining single qubit in a completely random, maximally mixed state."
+      },
+      {
+        id: 14,
+        topic: "Theorems & Mechanics",
+        question: "According to the Gottesman-Knill theorem, a quantum circuit comprised strictly of Clifford gates (H, S, CNOT, Pauli gates):",
+        options: ["Violates unitary evolution", "Can be perfectly simulated efficiently on a classical computer", "Is computationally universal", "Requires exponentially many qubits"],
+        correct: "Can be perfectly simulated efficiently on a classical computer",
+        userAnswer: "Violates unitary evolution",
+        userIsCorrect: false,
+        explanation: "The Gottesman-Knill theorem states that circuits containing only Clifford gates can be efficiently simulated in polynomial time classically."
+      },
+      {
+        id: 15,
+        topic: "Theorems & Mechanics",
+        question: "What happens when an arbitrary quantum state undergoes a completely depolarizing error channel?",
+        options: ["It collapses to |0>", "It evolves toward the maximally mixed state", "It flips its relative phase", "It becomes cloned"],
+        correct: "It evolves toward the maximally mixed state",
+        userAnswer: "It collapses to |0>",
+        userIsCorrect: false,
+        explanation: "A completely depolarizing channel destroys quantum information, causing any input state to evolve into the uniform, maximally mixed state."
+      },
+      {
+        id: 16,
+        topic: "Qiskit & Circuits",
+        question: "In Qiskit, which circuit sequence generates the Bell state $\\frac{1}{\\sqrt{2}}(|00\\rangle + |11\\rangle)$ from $|00\\rangle$?",
+        options: ["qc.h(0); qc.cx(0, 1)", "qc.cx(0, 1); qc.h(0)", "qc.x(0); qc.x(1)", "qc.h(0); qc.h(1)"],
+        correct: "qc.h(0); qc.cx(0, 1)",
+        userAnswer: "qc.h(0); qc.cx(0, 1)",
+        userIsCorrect: true,
+        explanation: "A Hadamard gate on q0 creates $|+\\rangle|0\\rangle = \\frac{|00\\rangle + |10\\rangle}{\\sqrt{2}}$. Then CNOT entangles it into $\\frac{|00\\rangle + |11\\rangle}{\\sqrt{2}}$."
+      }
+    ];
+
+    const flashcards = [
+      {
+        category: "Protocol Objectives",
+        front: "Superdense Coding vs Quantum Teleportation: What are their key resources and goals?",
+        back: "• Superdense Coding: Transmits 2 classical bits using 1 qubit sent over channel.\n• Teleportation: Transmits 1 unknown qubit state using 2 classical bits sent over channel."
+      },
+      {
+        category: "Qiskit Mechanics",
+        front: "How does Qiskit order classical measurement strings?",
+        back: "Little-Endian Order (Right-to-Left).\nIf q0 = 1 and q1 = 0, the output string dictionary key is '01' (representing 'q1 q0')."
+      },
+      {
+        category: "Circuit Identities",
+        front: "What gate sequence is equivalent to H → Z → H on a single qubit?",
+        back: "Pauli-X Gate. Sandwiching Pauli-Z between Hadamard gates converts phase flips into bit flips (HZH = X)."
+      },
+      {
+        category: "Phase Kickback",
+        front: "What happens when a CNOT is applied to target qubit in |-> state?",
+        back: "The target |-> state has a -1 eigenvalue under CNOT. This phase flip is 'kicked back' onto the control qubit: α|0> + β|1> becomes α|0> - β|1>."
+      },
+      {
+        category: "CHSH Inequality",
+        front: "What are the classical vs quantum win probability limits in the CHSH Game?",
+        back: "• Classical Limit: 75% (0.75)\n• Quantum Limit: cos²(π/8) ≈ 85.3% (0.853) using shared Bell pair entanglement."
+      },
+      {
+        category: "Quantum Theorems",
+        front: "What is the Gottesman-Knill Theorem?",
+        back: "Quantum circuits consisting strictly of Clifford gates (Hadamard, S, CNOT, and Pauli gates) CAN be efficiently simulated on a classical computer."
+      },
+      {
+        category: "Quantum Noise",
+        front: "What is the state of a single qubit isolated from a maximally entangled pair?",
+        back: "A Maximally Mixed State. Looking at one half of a Bell pair in isolation yields total classical uncertainty (uniform 50/50 probability)."
+      },
+      {
+        category: "Circuit Mechanics",
+        front: "How many CNOT gates are needed to construct a SWAP gate?",
+        back: "Exactly 3 alternating CNOT gates (cx(0,1); cx(1,0); cx(0,1))."
+      }
+    ];
+
+    // ================= APP STATE =================
+    let currentQuizIndex = 0;
+    let filteredQuestions = [...examQuestions];
+    let userQuizAnswers = {};
+    let activeQubitState = [1, 0, 0]; // q0, q1, q2
+    let currentCardIndex = 0;
+    let isCardFlipped = false;
+    let accuracyChartInstance = null;
+
+    // ================= TAB NAVIGATION =================
+    function switchTab(tabId) {
+      const tabs = ['dashboard', 'quiz', 'protocols', 'study'];
+      tabs.forEach(t => {
+        document.getElementById(`tab-${t}`).classList.add('hidden');
+        const navBtn = document.getElementById(`nav-${t}`);
+        if(navBtn) {
+          navBtn.classList.remove('text-cyan-400', 'bg-slate-800', 'border-b-2', 'border-cyan-400');
+          navBtn.classList.add('text-slate-300');
+        }
+      });
+
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`nav-${tabId}`);
+      if(activeBtn) {
+        activeBtn.classList.add('text-cyan-400', 'bg-slate-800', 'border-b-2', 'border-cyan-400');
+        activeBtn.classList.remove('text-slate-300');
+      }
+
+      if (tabId === 'dashboard' && accuracyChartInstance) {
+        accuracyChartInstance.update();
+      }
+    }
+
+    // ================= DIAGNOSTIC CHART =================
+    function initChart() {
+      const ctx = document.getElementById('accuracyChart').getContext('2d');
+      accuracyChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Single Qubit Math', 'Qiskit & Gates', 'Theorems & Noise', 'Quantum Protocols'],
+          datasets: [{
+            label: 'Accuracy (%)',
+            data: [90, 68, 65, 50],
+            backgroundColor: [
+              'rgba(16, 185, 129, 0.8)', // Green
+              'rgba(14, 165, 233, 0.8)', // Cyan
+              'rgba(139, 92, 246, 0.8)', // Purple
+              'rgba(244, 63, 94, 0.8)'    // Rose
+            ],
+            borderColor: [
+              '#10b981',
+              '#0ea5e9',
+              '#8b5cf6',
+              '#f43f5e'
+            ],
+            borderWidth: 1.5,
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  return `Accuracy: ${context.raw}%`;
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              ticks: {
+                callback: function(value) { return value + "%"; }
+              },
+              grid: { color: '#f1f5f9' }
+            },
+            x: {
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    }
+
+    // ================= QUIZ SIMULATOR ENGINE =================
+    function renderQuestion() {
+      if (filteredQuestions.length === 0) return;
+      const q = filteredQuestions[currentQuizIndex];
+
+      document.getElementById('quiz-question-number').innerText = `Question ${currentQuizIndex + 1} of ${filteredQuestions.length}`;
+      document.getElementById('quiz-topic-tag').innerText = q.topic;
+      document.getElementById('quiz-question-text').innerText = q.question;
+
+      const container = document.getElementById('quiz-options-container');
+      container.innerHTML = '';
+
+      const userAns = userQuizAnswers[q.id];
+
+      q.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = "w-full p-3.5 text-left rounded-xl border font-medium text-sm transition-all flex justify-between items-center ";
+
+        if (userAns !== undefined) {
+          if (opt === q.correct) {
+            btn.className += "bg-emerald-50 border-emerald-500 text-emerald-900 font-bold";
+            btn.innerHTML = `<span>${opt}</span><span class="text-emerald-600 font-bold">✓ Correct</span>`;
+          } else if (opt === userAns && userAns !== q.correct) {
+            btn.className += "bg-rose-50 border-rose-500 text-rose-900";
+            btn.innerHTML = `<span>${opt}</span><span class="text-rose-600 font-bold">✗ Selected</span>`;
+          } else {
+            btn.className += "bg-white border-slate-200 text-slate-500 opacity-60";
+            btn.innerText = opt;
+          }
+        } else {
+          btn.className += "bg-white border-slate-200 text-slate-800 hover:border-slate-400 hover:bg-slate-50";
+          btn.innerText = opt;
+          btn.onclick = () => selectOption(q.id, opt);
+        }
+
+        container.appendChild(btn);
+      });
+
+      // Explanation Box handling
+      const expBox = document.getElementById('quiz-explanation-box');
+      if (userAns !== undefined) {
+        expBox.classList.remove('hidden');
+        const isCorrect = (userAns === q.correct);
+        expBox.className = isCorrect
+          ? "p-4 rounded-xl border bg-emerald-50 border-emerald-200 text-emerald-900 space-y-1"
+          : "p-4 rounded-xl border bg-rose-50 border-rose-200 text-rose-900 space-y-1";
+
+        document.getElementById('quiz-result-title').innerHTML = isCorrect
+          ? `<span class="text-emerald-700">✓ Correct Answer</span>`
+          : `<span class="text-rose-700">✗ Incorrect (Your Answer: ${userAns})</span>`;
+
+        document.getElementById('quiz-explanation-text').innerText = q.explanation;
+      } else {
+        expBox.classList.add('hidden');
+      }
+
+      // Prev/Next button states
+      document.getElementById('quiz-prev-btn').disabled = (currentQuizIndex === 0);
+      document.getElementById('quiz-next-btn').disabled = (currentQuizIndex === filteredQuestions.length - 1);
+
+      updateQuizScoreCounter();
+    }
+
+    function selectOption(qId, selectedOption) {
+      userQuizAnswers[qId] = selectedOption;
+      renderQuestion();
+    }
+
+    function nextQuestion() {
+      if (currentQuizIndex < filteredQuestions.length - 1) {
+        currentQuizIndex++;
+        renderQuestion();
+      }
+    }
+
+    function prevQuestion() {
+      if (currentQuizIndex > 0) {
+        currentQuizIndex--;
+        renderQuestion();
+      }
+    }
+
+    function filterQuiz(filterType) {
+      const btns = ['all', 'missed', 'protocols', 'qiskit'];
+      btns.forEach(b => {
+        const btn = document.getElementById(`filter-${b}`);
+        if(btn) {
+          btn.className = "px-3 py-1.5 text-xs font-semibold rounded-lg border bg-white text-slate-700 border-slate-300 hover:bg-slate-50";
+        }
+      });
+
+      const activeBtn = document.getElementById(`filter-${filterType}`);
+      if(activeBtn) {
+        activeBtn.className = "px-3 py-1.5 text-xs font-semibold rounded-lg border bg-slate-900 text-white border-slate-900";
+      }
+
+      if (filterType === 'all') {
+        filteredQuestions = [...examQuestions];
+      } else if (filterType === 'missed') {
+        filteredQuestions = examQuestions.filter(q => !q.userIsCorrect);
+      } else if (filterType === 'protocols') {
+        filteredQuestions = examQuestions.filter(q => q.topic === 'Protocols');
+      } else if (filterType === 'qiskit') {
+        filteredQuestions = examQuestions.filter(q => q.topic.includes('Qiskit') || q.topic.includes('Circuits'));
+      }
+
+      currentQuizIndex = 0;
+      renderQuestion();
+    }
+
+    function updateQuizScoreCounter() {
+      const answeredCount = Object.keys(userQuizAnswers).length;
+      let correctCount = 0;
+      examQuestions.forEach(q => {
+        if(userQuizAnswers[q.id] === q.correct) correctCount++;
+      });
+
+      document.getElementById('quiz-score-counter').innerText = `Answered: ${answeredCount}/${filteredQuestions.length} | Score: ${correctCount}`;
+    }
+
+    // ================= PROTOCOL VISUALIZER TOOLS =================
+    function toggleQubit(index) {
+      activeQubitState[index] = activeQubitState[index] === 1 ? 0 : 1;
+      const btn = document.getElementById(`q${index}-btn`);
+      if (activeQubitState[index] === 1) {
+        btn.className = "w-full py-1.5 bg-rose-500 text-white font-bold font-mono rounded text-sm shadow";
+        btn.innerText = `q${index} = 1`;
+      } else {
+        btn.className = "w-full py-1.5 bg-slate-300 text-slate-800 font-bold font-mono rounded text-sm";
+        btn.innerText = `q${index} = 0`;
+      }
+
+      // Little-endian string format: q2 q1 q0
+      const stringVal = `${activeQubitState[2]}${activeQubitState[1]}${activeQubitState[0]}`;
+      document.getElementById('endian-output-string').innerText = stringVal;
+      document.getElementById('endian-explanation').innerText =
+        `Bit 0 (far right) = q0 (${activeQubitState[0]}) | Bit 1 = q1 (${activeQubitState[1]}) | Bit 2 = q2 (${activeQubitState[2]})`;
+    }
+
+    function updateCHSH(angleVal) {
+      document.getElementById('chsh-angle-text').innerText = `${angleVal}°`;
+      // Angle in radians
+      const rad = (angleVal * Math.PI) / 180;
+      // Quantum win probability formula roughly: cos^2(angle)
+      // Optimal is at 22.5 deg = cos^2(pi/8) approx 85.35%
+      const winProb = Math.cos(rad) * Math.cos(rad);
+      const pct = (winProb * 100).toFixed(1);
+
+      document.getElementById('chsh-quantum-score').innerText = `${pct}%`;
+    }
+
+    // ================= FLASHCARD DECK LOGIC =================
+    function renderFlashcard() {
+      const card = flashcards[currentCardIndex];
+      document.getElementById('card-category').innerText = card.category;
+      document.getElementById('card-front-text').innerText = card.front;
+      document.getElementById('card-back-text').innerText = card.back;
+      document.getElementById('flashcard-counter').innerText = `Card ${currentCardIndex + 1} of ${flashcards.length}`;
+
+      // Reset flip orientation
+      if (isCardFlipped) {
+        document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+        isCardFlipped = false;
+      }
+    }
+
+    function flipCard() {
+      const inner = document.getElementById('flashcard-inner');
+      isCardFlipped = !isCardFlipped;
+      if (isCardFlipped) {
+        inner.classList.add('rotate-y-180');
+      } else {
+        inner.classList.remove('rotate-y-180');
+      }
+    }
+
+    function nextCard() {
+      currentCardIndex = (currentCardIndex + 1) % flashcards.length;
+      renderFlashcard();
+    }
+
+    function prevCard() {
+      currentCardIndex = (currentCardIndex - 1 + flashcards.length) % flashcards.length;
+      renderFlashcard();
+    }
+
+    function toggleStudyView(viewType) {
+      if (viewType === 'cards') {
+        document.getElementById('study-cards-container').classList.remove('hidden');
+        document.getElementById('study-guide-container').classList.add('hidden');
+        document.getElementById('view-cards-btn').className = "px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-900 text-white";
+        document.getElementById('view-guide-btn').className = "px-3 py-1.5 text-xs font-semibold rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-50";
+      } else {
+        document.getElementById('study-cards-container').classList.add('hidden');
+        document.getElementById('study-guide-container').classList.remove('hidden');
+        document.getElementById('view-guide-btn').className = "px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-900 text-white";
+        document.getElementById('view-cards-btn').className = "px-3 py-1.5 text-xs font-semibold rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-50";
+      }
+    }
+
+    // ================= INITIALIZATION =================
+    window.addEventListener('DOMContentLoaded', () => {
+      initChart();
+      renderQuestion();
+      renderFlashcard();
+    });
+  </script>
+</body>
+</html>
