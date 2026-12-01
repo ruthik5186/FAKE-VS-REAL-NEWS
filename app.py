@@ -109,7 +109,7 @@ with st.sidebar:
     st.markdown("**Fake vs Real News Classifier**")
     st.markdown("---")
     
-    st.subheader("⚙️ Model Configuration")
+    st.subheader(" Model Configuration")
     model_choice = st.selectbox(
         "Choose Classification Model:",
         options=["Logistic Regression", "Multinomial Naive Bayes", "Compare Both Models"],
@@ -118,11 +118,11 @@ with st.sidebar:
     )
     
     st.markdown("---")
-    st.markdown("### 🏆 Best Model")
+    st.markdown("###  Best Model")
     st.success(f"**{metadata.get('best_model', 'Logistic Regression')}**\n- Accuracy: 98.84%\n- F1-Score: 98.93%")
     
     st.markdown("---")
-    st.markdown("### 👨‍💻 Academic Project")
+    st.markdown("### Academic Project")
     st.caption("College Data Science & ML Project\nNLP & Text Classification Pipeline")
 
 
@@ -130,10 +130,10 @@ with st.sidebar:
 # Main Tabs Navigation
 # ---------------------------------------------------------
 tab_predict, tab_dashboard, tab_eda, tab_about = st.tabs([
-    "🔍 News Prediction",
-    "📊 Model Performance",
-    "📈 Exploratory Data Analysis",
-    "📖 About Project & Methodology"
+    " News Prediction",
+    " Model Performance",
+    " Exploratory Data Analysis",
+    " About Project & Methodology"
 ])
 
 
@@ -170,7 +170,7 @@ with tab_predict:
     }
     
     selected_sample = st.selectbox(
-        "💡 Quick Test: Choose a pre-loaded sample or select Custom Input:",
+        " Quick Test: Choose a pre-loaded sample or select Custom Input:",
         options=list(sample_options.keys()),
         index=0
     )
@@ -189,7 +189,7 @@ with tab_predict:
         
     with col_input2:
         st.markdown("<div style='height: 28px;'></div>", unsafe_allow_html=True)
-        st.caption("ℹ️ You can enter just a headline, just an article, or both for optimal accuracy.")
+        st.caption(" You can enter just a headline, just an article, or both for optimal accuracy.")
         
     input_text = st.text_area(
         "News Article Content:",
@@ -200,7 +200,7 @@ with tab_predict:
     
     col_btn, col_clear = st.columns([1, 5])
     with col_btn:
-        predict_button = st.button("🚀 Analyze & Predict", type="primary", use_container_width=True)
+        predict_button = st.button(" Analyze & Predict", type="primary", use_container_width=True)
     with col_clear:
         if st.button("Clear Input", use_container_width=False):
             st.rerun()
@@ -209,10 +209,10 @@ with tab_predict:
         combined_raw = f"{input_headline.strip()} {input_text.strip()}".strip()
         
         if not combined_raw:
-            st.warning("⚠️ Please provide a headline or article content to make a prediction.")
+            st.warning(" Please provide a headline or article content to make a prediction.")
         else:
             if model_choice == "Compare Both Models":
-                st.markdown("### ⚖️ Side-by-Side Model Comparison")
+                st.markdown("###  Side-by-Side Model Comparison")
                 comp_results = compare_both_models(input_text, input_headline)
                 
                 col_m1, col_m2 = st.columns(2)
@@ -244,7 +244,7 @@ with tab_predict:
                 res = predict_news(input_text, input_headline, model_choice=model_choice)
                 
                 if not res['is_valid']:
-                    st.error(f"⚠️ {res['message']}")
+                    st.error(f" {res['message']}")
                 else:
                     is_real = res['prediction'] == 'Real'
                     card_class = "pred-card-real" if is_real else "pred-card-fake"
@@ -283,7 +283,7 @@ with tab_predict:
 
             # Academic Confidence Disclaimer
             st.info(
-                "📌 **Data Science Interpretation Note:** The displayed **model confidence** indicates "
+                "**Data Science Interpretation Note:** The displayed **model confidence** indicates "
                 "how strongly the input's statistical TF-IDF word distribution aligns with the linguistic patterns "
                 "of articles in the training dataset. It represents algorithmic classification probability, "
                 "not an independent verification of real-world factual ground truth."
@@ -304,13 +304,13 @@ with tab_dashboard:
     # Metric KPI cards
     col1, col2, col3, col4 = st.columns(4)
     with col1:
-        st.metric("🏆 Best Accuracy", "98.84%", delta="Logistic Regression")
+        st.metric(" Best Accuracy", "98.84%", delta="Logistic Regression")
     with col2:
-        st.metric("🎯 Top F1-Score", "98.93%", delta="Balanced Precision/Recall")
+        st.metric(" Top F1-Score", "98.93%", delta="Balanced Precision/Recall")
     with col3:
-        st.metric("⚡ Naive Bayes Accuracy", "95.28%", delta="-3.56% vs LR", delta_color="normal")
+        st.metric(" Naive Bayes Accuracy", "95.28%", delta="-3.56% vs LR", delta_color="normal")
     with col4:
-        st.metric("📊 Test Split Size", "7,820", delta="Stratified 80:20 Split")
+        st.metric(" Test Split Size", "7,820", delta="Stratified 80:20 Split")
         
     st.markdown("---")
     
@@ -318,7 +318,7 @@ with tab_dashboard:
     col_table, col_best = st.columns([3, 2])
     
     with col_table:
-        st.subheader("📋 Evaluation Metrics Comparison Table")
+        st.subheader(" Evaluation Metrics Comparison Table")
         csv_path = os.path.join("outputs", "evaluation_results.csv")
         if os.path.exists(csv_path):
             df_eval = pd.read_csv(csv_path)
@@ -331,7 +331,7 @@ with tab_dashboard:
             st.warning("Evaluation results CSV not found.")
             
     with col_best:
-        st.subheader("🥇 Best Model Justification")
+        st.subheader(" Best Model Justification")
         st.markdown("""
         **Logistic Regression** was selected as the optimal production model:
         - **Accuracy:** **98.84%** vs 95.28% (MultinomialNB)
@@ -348,13 +348,13 @@ with tab_dashboard:
     col_chart1, col_chart2 = st.columns(2)
     
     with col_chart1:
-        st.subheader("📊 Model Metric Comparison Chart")
+        st.subheader(" Model Metric Comparison Chart")
         comp_img_path = os.path.join("outputs", "model_comparison.png")
         if os.path.exists(comp_img_path):
             st.image(comp_img_path, caption="Comparison of Accuracy, Precision, Recall, and F1-score", use_container_width=True)
             
     with col_chart2:
-        st.subheader("🎯 Confusion Matrix Heatmaps")
+        st.subheader(" Confusion Matrix Heatmaps")
         cm_img_path = os.path.join("outputs", "confusion_matrix.png")
         if os.path.exists(cm_img_path):
             st.image(cm_img_path, caption="Confusion Matrices evaluated on 7,820 unseen test samples", use_container_width=True)
